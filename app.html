@@ -1,0 +1,28 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Deal calculator | Carter Arbuckle</title><style>*{box-sizing:border-box}body{margin:auto;background:#f6f3ea;color:#123e38;font:18px/1.55 system-ui;padding:0 6vw 6rem;max-width:1220px}
+nav,.row{display:flex;gap:1.3rem;flex-wrap:wrap;align-items:center}nav{border-bottom:1px solid;padding:25px 0;margin-bottom:50px;font-size:15px}nav strong{margin-right:auto}a{color:inherit;text-underline-offset:5px}a:hover{color:#b74118}
+h1,h2{font:normal clamp(45px,7vw,96px)/1 Georgia;letter-spacing:-.04em;margin:22px 0}h2{font-size:40px}small{font:bold 13px monospace;letter-spacing:2px;color:#a03812}
+.row>*{flex:1 1 300px;min-width:0}.panel{padding:26px;background:white;border-radius:12px;margin:22px 0}.section{border-top:1px solid;margin-top:52px;padding-top:16px}
+img,iframe{width:100%;border:0;border-radius:12px}iframe{aspect-ratio:16/9}p,li{max-width:66ch}li{margin-bottom:12px}input{display:block;font:inherit;padding:9px;margin:4px 0 14px;width:100%;border:1px solid #77948b;border-radius:6px}.dark{background:#123e38;color:white}button{font:inherit;padding:9px 20px;background:#ffbb83;border:none;border-radius:6px;cursor:pointer}output{white-space:pre-line;display:block;font-size:22px}
+</style>
+<body id="top"><nav><strong>CA / PROVO, UT</strong><a href="index.html">Résumé</a><a href="scratch.html">Field notes</a><a href="app.html">Deal calculator</a></nav><main><small>RETAIL / SINGLE TENANT</small><h1>What if the tenant leaves?</h1><p>Compare a full year of rent with a lease gap. Assume expenses stay fixed and exclude debt payments, taxes on income and capital improvements.</p>
+<div class="row"><form class="panel" id="inputs" onsubmit="return false">
+<label>Purchase price ($)<input type="number" value="1200000" min="1" required></label>
+<label>Monthly rent ($)<input type="number" value="8000" min="0" required></label>
+<label>Annual operating expenses ($)<input type="number" value="24000" min="0" required></label>
+<label>Months vacant<input type="number" value="1" min="0" max="12" required></label>
+<button type="reset">Reset example</button></form>
+<div class="panel dark" aria-live="polite">Cap rate after vacancy<h2 id="rate"></h2><output id="results"></output></div></div>
+<p>Net operating income (NOI) equals collected rent minus operating expenses. Divide NOI by purchase price to get the cap rate. These are illustrative figures.</p>
+<script>
+const form=document.querySelector('form'), rate=document.querySelector('#rate'), results=document.querySelector('#results');
+const usd=n=>n.toLocaleString('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0});
+function update(){
+ if(!form.checkValidity()){rate.textContent='—';results.textContent='Enter whole dollars, a positive price and 0–12 whole months.';return}
+ const [price,rent,cost,gap]=Array.from(form.querySelectorAll('input'),i=>i.valueAsNumber);
+ const full=rent*12-cost, actual=full-rent*gap;
+ const pct=n=>(100*n/price).toFixed(2)+'%';
+ rate.textContent=pct(actual);
+ results.textContent=['Annual NOI   '+usd(actual),'Full occupancy   '+pct(full),'Lost rent   '+usd(rent*gap),'Monthly rent to recover lost income   '+(gap===12?'No occupied months':usd(12*rent/(12-gap)))].join(String.fromCharCode(10));
+}
+form.oninput=update;form.onreset=()=>requestAnimationFrame(update);update()
+</script></main></body></html>
